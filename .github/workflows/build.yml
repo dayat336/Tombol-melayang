@@ -9,9 +9,14 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: '8.7' }
-      - run: unzip -o TombolMelayang.zip
-      - run: cd TombolMelayang && gradle assembleDebug
+      - name: Build
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
+          cd "$(dirname "$(find . -name settings.gradle | head -1)")"
+          gradle assembleDebug
+          mkdir -p "$GITHUB_WORKSPACE/hasil"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/hasil/"
       - uses: actions/upload-artifact@v4
         with:
           name: TombolMelayang-apk
-          path: TombolMelayang/app/build/outputs/apk/debug/app-debug.apk
+          path: hasil/app-debug.apk
